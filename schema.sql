@@ -1,0 +1,10 @@
+PRAGMA foreign_keys = ON;
+CREATE TABLE dim_date(date_key TEXT PRIMARY KEY, month_key TEXT NOT NULL, year INTEGER NOT NULL, weekday TEXT NOT NULL);
+CREATE TABLE dim_product(product_key INTEGER PRIMARY KEY, stock_code TEXT UNIQUE NOT NULL, description TEXT);
+CREATE TABLE dim_customer(customer_key INTEGER PRIMARY KEY, customer_id TEXT UNIQUE NOT NULL);
+CREATE TABLE dim_country(country_key INTEGER PRIMARY KEY, country TEXT UNIQUE NOT NULL);
+CREATE TABLE fact_sales(line_key INTEGER PRIMARY KEY, invoice_no TEXT NOT NULL, date_key TEXT NOT NULL REFERENCES dim_date, product_key INTEGER NOT NULL REFERENCES dim_product, customer_key INTEGER NOT NULL REFERENCES dim_customer, country_key INTEGER NOT NULL REFERENCES dim_country, quantity INTEGER NOT NULL CHECK(quantity<>0), unit_price REAL NOT NULL CHECK(unit_price>0), is_return INTEGER NOT NULL CHECK(is_return IN(0,1)));
+CREATE INDEX ix_fact_date ON fact_sales(date_key);
+CREATE INDEX ix_fact_product ON fact_sales(product_key);
+CREATE INDEX ix_fact_customer ON fact_sales(customer_key);
+CREATE VIEW vw_sales AS SELECT f.*, d.month_key,d.year,p.stock_code,p.description,c.customer_id,co.country, f.quantity*f.unit_price AS net_sales FROM fact_sales f JOIN dim_date d USING(date_key) JOIN dim_product p USING(product_key) JOIN dim_customer c USING(customer_key) JOIN dim_country co USING(country_key);

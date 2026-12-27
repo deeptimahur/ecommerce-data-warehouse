@@ -1,0 +1,8 @@
+metric,value
+source_rows,541909.0
+eligible_rows,536041.0
+excluded_rows,5868.0
+exact_duplicate_source_rows_retained_if_eligible,5257.0
+unknown_customer_eligible_rows,131461.0
+foreign_key_violations,0.0
+reconciliation_delta_gbp,0.0
